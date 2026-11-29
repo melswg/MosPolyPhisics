@@ -9,8 +9,9 @@
 Последний подтверждённый production-выпуск работает в Docker: контейнер
 `mosphysics-hermes-rebuild-prod`, порт 9090 → 8000, данные в
 `/srv/apps/mosphysics-hermes-rebuild/production-data`.
-Текущий образ — `mospolyphysics:quick-20261116`, рабочая база — `mosphysics.sqlite`.
-Последний выпуск, проверенные резервные копии и откат описаны в
+Текущий образ — `mospolyphysics:winter-4212b57-20261129`, рабочая база — `mosphysics.sqlite`.
+Последний выпуск, миграция 8, проверенные резервные копии и ограничения отката:
+[DEPLOY_2026-11-29.md](DEPLOY_2026-11-29.md). Предыдущий выпуск сохранён:
 [DEPLOY_2026-11-16.md](DEPLOY_2026-11-16.md).
 [CURATOR_DEPLOY.md](CURATOR_DEPLOY.md) сохраняет историю предыдущего выпуска.
 Перед новым выпуском состояние VPS нужно проверить заново.
