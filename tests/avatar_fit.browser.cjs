@@ -34,11 +34,29 @@ if (!base || !["127.0.0.1", "localhost", "[::1]"].includes(new URL(base).hostnam
         if (top !== null && top > 490 + Math.sqrt(180 ** 2 - (x - 500) ** 2)) scarfGaps.push(x);
       }
       if (scarfGaps.length) throw Error("Scarf collar floats outside the sphere at x=" + scarfGaps.join(","));
+      const sweater = new Image(); sweater.src = "/assets/avatar/winter_sweater.svg"; await sweater.decode();
+      ctx.clearRect(0, 0, 1000, 1000); ctx.drawImage(sweater, 0, 0);
+      const knit = ctx.getImageData(0, 0, 1000, 1000).data;
+      let knitPixels = 0;
+      for (let y = 0; y < 1000; y += 1) for (let x = 0; x < 1000; x += 1) {
+        if (knit[(y * 1000 + x) * 4 + 3] <= 127) continue;
+        knitPixels += 1;
+        if (Math.hypot(x - 500, y - 490) > 182) throw Error(`Sweater protrudes from round body at ${x},${y}`);
+      }
+      if (knitPixels < 10000) throw Error("Sweater artwork missing");
       return checks;
     });
     console.log(JSON.stringify(result, null, 2));
     assert(result.every(c => c.overlap >= 4), "Hat must overlap the head at both temples: no floating brim");
     assert(result.every(c => c.brim < 450), "Hat must leave the eyes unobscured");
-    console.log("Hat/head pixel contact and scarf collar fit passed");
+    const original = page.locator('.hero__mascot img');
+    assert.equal(await original.getAttribute('src'), '/assets/brand/mas.svg');
+    for (const width of [390, 1440]) {
+      await page.setViewportSize({ width, height: 1000 });
+      const body = await original.boundingBox();
+      const hat = await page.locator('.hero__hat').boundingBox();
+      assert(Math.abs(body.x - hat.x) < 1 && Math.abs(body.y - hat.y) < 1 && Math.abs(body.width - hat.width) < 1 && Math.abs(body.height - hat.height) < 1, 'Homepage hat must share the original image coordinates');
+    }
+    console.log("Hat/head contact, round sweater, scarf and responsive homepage overlay passed");
   } finally { await browser.close(); }
 })().catch(e => { console.error(e); process.exitCode = 1; });

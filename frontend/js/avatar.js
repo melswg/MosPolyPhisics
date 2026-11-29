@@ -82,7 +82,8 @@
     }
 
     function winterLayer(name) {
-      shape(svg, "image", { href: `/assets/avatar/${name}.svg?v=20261129`, x: 0, y: 0, width: 1000, height: 1000 });
+      const version = name === "winter_sweater" ? "20261129-round" : "20261129";
+      shape(svg, "image", { href: `/assets/avatar/${name}.svg?v=${version}`, x: 0, y: 0, width: 1000, height: 1000 });
     }
 
     if (!space && (config.outfit === "labcoat" || config.outfit === "hoodie")) layer(config.outfit);

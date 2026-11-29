@@ -92,12 +92,13 @@ for (const outfit of ["winter_sweater", "winter_scarf"]) {
     const before = JSON.stringify(config);
     context.window.MosAvatar.render(host, config);
     assert.equal(host.children[0].attributes.viewBox, "200 100 600 710");
-    assert.ok(nodes(host).some(n => n.attributes.href === `/assets/avatar/${outfit}.svg?v=20261129`));
+    const version = outfit === "winter_sweater" ? "20261129-round" : "20261129";
+    assert.ok(nodes(host).some(n => n.attributes.href === `/assets/avatar/${outfit}.svg?v=${version}`));
     assert.ok(nodes(host).some(n => n.attributes.href === `/assets/avatar/${hat}.svg?v=20261129`));
     assert.ok(nodes(host).some(n => n.attributes["data-snowflake"] === "" && n.attributes.stroke === "#FFBEDB"));
     assert.ok(nodes(host).some(n => n.attributes["stop-color"] === "#F4FDFF"));
     context.window.MosAvatar.render(host, { ...config, hat: "space" });
-    assert.ok(!nodes(host).some(n => n.attributes.href?.endsWith(".svg?v=20261129")));
+    assert.ok(!nodes(host).some(n => /\.svg\?v=20261129/.test(n.attributes.href || "")));
     assert.equal(JSON.stringify(config), before);
   }
 }
