@@ -9,7 +9,7 @@
     Object.entries(attributes).forEach(([key, value]) => node.setAttribute(key, value));
     return node;
   }
-  if (page === "account") {
+  {
     const frame = document.createElement("div");
     frame.className = "winter-garland";
     frame.setAttribute("aria-hidden", "true");
@@ -26,7 +26,6 @@
     }
     frame.appendChild(wire);
     document.querySelector("main").prepend(frame);
-    return;
   }
 
   const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -36,20 +35,21 @@
   button.type = "button";
   button.className = "winter-snow-toggle";
   button.setAttribute("aria-label", "Снег и сугробы");
-  document.querySelector(".hero__graphic").appendChild(button);
+  const toggleHost = document.querySelector(".hero__graphic") || document.querySelector(".footer__bottom");
+  toggleHost.appendChild(button);
   const canvas = document.createElement("canvas");
   canvas.className = "winter-snowfall";
   canvas.setAttribute("aria-hidden", "true");
   document.body.appendChild(canvas);
   const ctx = canvas.getContext("2d");
   if (!ctx) { button.remove(); canvas.remove(); return; }
-  const banks = [...document.querySelectorAll(".header .menu a, .logo > span, .choices .card, .footer")].map((surface, i) => {
+  const banks = [...document.querySelectorAll(".logo > span, .footer")].map((surface, i) => {
     surface.classList.add("winter-snow-surface");
     const bank = svgNode("svg", { viewBox: "0 0 100 20", preserveAspectRatio: "none", class: "winter-snowbank", "aria-hidden": "true" });
     const path = svgNode("path", { fill: "#f3fbff", stroke: "#b7d6e4", "stroke-width": .5 });
     bank.appendChild(path);
     surface.appendChild(bank);
-    return { bank, path, seed: i };
+    return { bank, path, seed: i, logo: surface.matches(".logo > span") };
   });
   let width = 0, height = 0, flakes = [], elapsed = 0, frame = 0, previous = 0, bankTime = -5;
   function resize() {
@@ -61,9 +61,13 @@
   }
   function paintBanks() {
     const amount = motion.matches ? .28 : Math.min(elapsed / 90, 1);
-    banks.forEach(({ bank, path, seed }) => {
+    banks.forEach(({ bank, path, seed, logo }) => {
       const depth = 6 + amount * (10 + seed % 5);
       bank.style.height = `${depth}px`;
+      if (logo) {
+        path.setAttribute("d", "M0 20C4 19 6 13 12 14C18 4 28 4 34 11C40 6 48 8 52 12C62 2 72 3 78 11C86 7 94 12 100 20Z");
+        return;
+      }
       const points = [0, 10, 21, 34, 48, 61, 75, 88, 100];
       let d = "M0 20L0 17";
       for (let i = 1; i < points.length; i += 1) {

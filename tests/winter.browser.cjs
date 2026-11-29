@@ -15,11 +15,12 @@ fs.mkdirSync(output, { recursive: true });
     await page.goto(base + "/");
     await page.locator(".winter-snowbank").first().waitFor({ state: "attached" });
     assert(await page.locator(".winter-snowfall").isHidden());
-    const bankBottom = await page.locator(".choices .card").first().evaluate(e => {
+    const bankBottom = await page.locator(".logo > span").evaluate(e => {
       const bank = e.querySelector(".winter-snowbank").getBoundingClientRect(), surface = e.getBoundingClientRect();
       return surface.top - bank.bottom;
     });
     assert(bankBottom <= 0 && bankBottom >= -4, "Snow must touch its surface");
+    assert.equal(await page.locator(".menu .winter-snowbank, .card .winter-snowbank, .home-tile .winter-snowbank").count(), 0);
     await page.getByRole("button", { name: "Снег и сугробы" }).click();
     assert.equal(await page.getByRole("button", { name: "Снег и сугробы" }).getAttribute("aria-pressed"), "false");
     await page.reload();
