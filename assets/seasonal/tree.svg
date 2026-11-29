@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 400" fill="none">
+<defs><linearGradient id="fir" x1="80" y1="90" x2="250" y2="340" gradientUnits="userSpaceOnUse"><stop stop-color="#5EAE8C"/><stop offset=".5" stop-color="#2C7B65"/><stop offset="1" stop-color="#175343"/></linearGradient><linearGradient id="trunk" x1="140" y1="330" x2="163" y2="380" gradientUnits="userSpaceOnUse"><stop stop-color="#BE8F65"/><stop offset="1" stop-color="#73523E"/></linearGradient></defs>
+<ellipse cx="150" cy="379" rx="118" ry="8" fill="#C4EBE1" opacity=".12"/>
+<path d="M137 325H163V376H137Z" fill="url(#trunk)"/>
+<path d="M150 50L203 137L186 135L231 204L209 201L266 278L237 274L280 329Q150 362 20 329L63 274L34 278L91 201L69 204L114 135L97 137Z" fill="url(#fir)" stroke="#4B9F80" stroke-width="2"/>
+<path d="M98 138Q150 153 203 138M70 204Q148 230 230 204M36 278Q150 311 265 278" stroke="#82C6A4" stroke-width="3" opacity=".5"/>
+<path d="M110 124Q143 151 193 151M75 202Q140 244 236 238M35 291Q136 349 263 310" stroke="#D3BF83" stroke-width="2" opacity=".7"/>
+<path d="M31 330Q71 337 101 337M200 338Q246 335 271 329" stroke="#D4EEE0" stroke-width="5" stroke-linecap="round"/>
+<rect x="55" y="354" width="38" height="28" rx="4" fill="#B34C72"/><path d="M74 354v28M55 365h38" stroke="#EDCF92" stroke-width="4"/>
+<rect x="209" y="354" width="33" height="27" rx="3" fill="#7E69AF"/><path d="M225 354v27M209 363h33" stroke="#B9E5D9" stroke-width="4"/>
+</svg>

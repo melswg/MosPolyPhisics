@@ -487,6 +487,7 @@ a { color: inherit; }
 .form__field { margin: 0 0 20px; }
 .form__field label { display: block; margin-bottom: 8px; font-size: 15px; font-weight: 600; }
 .form__field input,
+.form__field select,
 .form__field textarea {
   width: 100%;
   padding: 12px 14px;
@@ -497,6 +498,7 @@ a { color: inherit; }
   font: inherit;
 }
 .form__field input:focus-visible,
+.form__field select:focus-visible,
 .form__field textarea:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
 .form__check { display: flex; align-items: flex-start; gap: 10px; margin: 4px 0 20px; }
 .form__check input { width: 18px; height: 18px; margin: 2px 0 0; flex: 0 0 auto; accent-color: var(--primary); }
@@ -548,7 +550,11 @@ a { color: inherit; }
   border: 1px solid transparent;
   font-size: 15px;
   color: var(--muted);
+  background-color: transparent;
+  cursor: pointer;
 }
+.calendar__day[aria-pressed="true"] { outline: 2px solid var(--primary); outline-offset: -2px; }
+.calendar__day:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 2px; }
 .calendar__day--outside { opacity: 0.45; }
 .calendar__day--today { border-color: var(--primary); color: var(--text); font-weight: 700; }
 .calendar__day--event { background-color: rgba(114, 51, 254, 0.16); color: var(--text); }

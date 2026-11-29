@@ -1,0 +1,34 @@
+/* Decorations add no layout space and keep the original site palette. */
+.winter-snow-surface { position: relative; }
+.winter-snowbank { position: absolute; left: 4%; width: 92%; bottom: calc(100% - 2px); height: 5px; overflow: visible; pointer-events: none; z-index: 2; }
+.logo .winter-snowbank { left: 9%; width: 82%; bottom: calc(100% - 3px); }
+.menu a > .winter-snowbank { left: 12px; width: calc(100% - 24px); bottom: calc(100% - 17px); }
+.footer > .winter-snowbank { left: 1%; width: 98%; }
+.winter-snowfall { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 21; }
+.hero__graphic { position: relative; }
+.winter-snow-toggle { display: block; margin: 12px auto 0; padding: 6px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-surface); color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; }
+[data-winter="account"] main { position: relative; }
+.winter-garland { position: absolute; top: 0; left: 0; right: 0; height: 48px; overflow: hidden; pointer-events: none; }
+.winter-garland svg { position: absolute; width: 1240px; max-width: none; height: 48px; left: 50%; transform: translateX(-50%); }
+.winter-bulb { animation: winter-glow 5s ease-in-out infinite; animation-delay: var(--delay); }
+@keyframes winter-glow { 0%, 100% { opacity: .7; } 50% { opacity: 1; filter: drop-shadow(0 0 4px #ffd58c); } }
+.winter-tree { border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-surface); padding: clamp(20px, 3vw, 36px); margin: 0 0 40px; }
+.winter-tree h2 { margin: 0 0 12px; }
+.winter-tree__layout { display: grid; grid-template-columns: minmax(260px, .9fr) minmax(0, 1.1fr); gap: 32px; align-items: start; }
+.winter-tree__stage { position: relative; width: 100%; max-width: 420px; aspect-ratio: 3 / 4; margin: auto; background: var(--bg); border-radius: var(--radius); }
+.winter-tree__drawing { position: absolute; inset: 0; width: 100%; height: 100%; }
+.winter-tree__slot { position: absolute; transform: translate(-50%, -50%); width: 44px; height: 44px; padding: 0; border: 1px dashed #b1ddc8; border-radius: 50%; display: grid; place-items: center; background: #10392d; color: #e6f8ea; font: inherit; font-size: 26px; cursor: pointer; }
+.winter-tree__slot:disabled { opacity: .35; cursor: default; }
+.winter-tree__slot.is-filled { border-color: transparent; background: transparent; text-shadow: 0 2px 5px #0008; }
+.winter-tree__tools label { display: block; font-weight: 700; margin: 0 0 8px; }
+.winter-tree__tools select { width: 100%; padding: 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); color: var(--text); font: inherit; }
+.winter-tree__actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0; }
+.winter-tree__actions button:disabled { opacity: .5; cursor: default; }
+.winter-tree__route { margin-top: 24px; }
+.winter-tree__route ul { padding-left: 22px; }
+.winter-tree__route li { margin-bottom: 8px; }
+.winter-tree__route a { text-underline-offset: 4px; }
+.winter-tree__progress { accent-color: var(--primary); width: 100%; height: 14px; }
+@media (max-width: 780px) { .winter-tree__layout { grid-template-columns: minmax(0, 1fr); gap: 24px; } .winter-tree__stage { max-width: 340px; } .winter-garland { height: 48px; top: -12px; } .winter-garland svg { top: -6px; } .winter-tree__slot { width: 40px; height: 40px; font-size: 23px; } .menu a > .winter-snowbank { width: min(88%, 145px); left: 10px; bottom: calc(100% - 20px); } }
+@media (prefers-reduced-motion: reduce) { .winter-bulb { animation: none; } }
+@media print { .winter-snowfall, .winter-snow-toggle { display: none; } .winter-bulb { animation: none; } }

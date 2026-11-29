@@ -335,13 +335,16 @@
       return;
     }
     const rubric = new URLSearchParams(window.location.search).get("rubric");
-    const rubrics = { comics: ["Комиксы", "комиксы"], history: ["Историческая справка", "историческая справка"] };
+    const rubrics = {
+      comics: ["Комиксы", ["комиксы"]],
+      history: ["Историческая справка", ["историческая справка", "историческая карточка"]],
+    };
     if (host.dataset.news === "sections" && (rubric === "comics" || rubric === "history")) {
       host.classList.add("news-columns--filtered");
-      const [title, category] = rubrics[rubric];
+      const [title, categories] = rubrics[rubric];
       const heading = document.querySelector("#news-page-title");
       if (heading) heading.textContent = title;
-      const items = (result.data || []).filter((item) => (item.category || "").trim().toLowerCase() === category);
+      const items = (result.data || []).filter((item) => categories.includes((item.category || "").trim().toLowerCase()));
       if (items.length) renderNews(host, items);
       else renderEmpty(host, "Материалы рубрики пока не опубликованы", "Загляните в общую ленту: там уже есть другие материалы проекта.");
       const link = createElement("a", "btn btn--ghost", "Все новости");
@@ -436,6 +439,7 @@
       updateHeaderAvatar(user.avatar);
       initAvatarEditor(host, user);
     }
+    initWinterTree(host, user);
   }
 
   function updateHeaderAvatar(config) {
@@ -562,7 +566,139 @@
   async function initHeaderAvatar() {
     if (document.querySelector("[data-account]") || !window.MosAvatar) return;
     const result = await requestJson("/api/user/me");
-    if (result.state === "ok") updateHeaderAvatar(result.data.avatar);
+    if (result.state === "ok") {
+      updateHeaderAvatar(result.data.avatar);
+      recordWinterVisit(result.data);
+    }
+  }
+
+  function recordWinterVisit(user) {
+    const pages = ["/", "/about", "/news", "/projects", "/video", "/calendar", "/novel", "/tests", "/test", "/quotes", "/ege"];
+    if (!pages.includes(window.location.pathname)) return;
+    winterRequest(user, "/api/user/winter/visit", { page: window.location.pathname });
+  }
+
+  async function winterRequest(user, url, body) {
+    const send = () => requestJson(url, { method: "POST", headers: { "Content-Type": "application/json", "X-CSRF-Token": user.csrf_token }, body: JSON.stringify(body) });
+    let result = await send();
+    if (result.status === 403) {
+      const current = await requestJson("/api/user/me");
+      if (current.state === "ok" && current.data.id === user.id && current.data.csrf_token !== user.csrf_token) {
+        user.csrf_token = current.data.csrf_token;
+        result = await send();
+      }
+    }
+    return result;
+  }
+
+  async function initWinterTree(host, user) {
+    const box = createElement("section", "winter-tree");
+    box.setAttribute("aria-label", "Ваша новогодняя ёлка");
+    host.appendChild(box);
+    renderLoading(box, "Загружаем ёлку и ваши украшения.");
+    const response = await requestJson("/api/user/winter");
+    if (response.state !== "ok") {
+      renderError(box, "Не удалось загрузить ёлку. Ваши украшения сохранены в аккаунте.", () => { box.remove(); initWinterTree(host, user); });
+      return;
+    }
+    let state = response.data;
+    let saved = state.placements.map(p => ({ ...p }));
+    let placements = saved.map(p => ({ ...p }));
+    clear(box);
+    box.appendChild(createElement("h2", null, "Ваша новогодняя ёлка"));
+    box.appendChild(createElement("p", "muted", "Открывайте страницы сайта, получайте украшения и наряжайте ёлку. Каждая страница засчитывается один раз, а за весь маршрут вы получите звезду на верхушку. Посещения засчитываются после входа в аккаунт."));
+    const layout = createElement("div", "winter-tree__layout");
+    const stage = createElement("div", "winter-tree__stage");
+    stage.setAttribute("role", "group"); stage.setAttribute("aria-label", "Места для украшений на ёлке");
+    const tools = createElement("div", "winter-tree__tools");
+    const label = createElement("label", null, "Украшение"); label.htmlFor = "winter-ornament";
+    const select = createElement("select"); select.id = label.htmlFor;
+    const instructions = createElement("p", "muted", "Выберите украшение, затем нажмите на место на ёлке. Уже размещённое украшение можно перенести. Чтобы снять его, выберите «Убрать украшение».");
+    const progressText = createElement("p");
+    const progress = createElement("progress", "winter-tree__progress");
+    progress.setAttribute("aria-label", "Просмотренные страницы");
+    const actions = createElement("div", "winter-tree__actions");
+    const save = createElement("button", "btn", "Сохранить ёлку"); save.type = "button";
+    const undo = createElement("button", "btn btn--ghost", "Отменить изменения"); undo.type = "button";
+    const refresh = createElement("button", "btn btn--ghost", "Проверить новые украшения"); refresh.type = "button";
+    const notice = createElement("p", "form__notice"); notice.setAttribute("role", "status");
+    const route = createElement("details", "winter-tree__route");
+    route.appendChild(createElement("summary", null, "Страницы и украшения"));
+    const list = createElement("ul"); route.appendChild(list);
+    actions.append(save, undo, refresh);
+    tools.append(progressText, progress, label, select, instructions, actions, notice, route);
+    layout.append(stage, tools); box.appendChild(layout);
+    const slots = [[50, 10], [50, 27], [38, 37], [62, 37], [29, 49], [50, 48], [71, 49], [23, 64], [41, 61], [59, 61], [77, 64], [50, 76]];
+    const symbols = { ball: "●", star: "★", snowflake: "❄", diamond: "◆" };
+    function paint() {
+      const chosen = select.value;
+      const firstPaint = select.options.length === 0;
+      clear(select);
+      const remove = createElement("option", null, "Убрать украшение"); remove.value = ""; select.appendChild(remove);
+      state.unlocked.forEach(o => {
+        const option = createElement("option", null, `${symbols[o.shape]} ${o.label}`); option.value = o.id; select.appendChild(option);
+      });
+      select.value = firstPaint ? state.unlocked[0]?.id || "" : state.unlocked.some(o => o.id === chosen) ? chosen : "";
+      clear(stage);
+      const tree = createElement("img", "winter-tree__drawing"); tree.src = "/assets/seasonal/tree.svg"; tree.alt = "";
+      stage.appendChild(tree);
+      slots.forEach(([x, y], index) => {
+        const placement = placements.find(p => p.slot === index);
+        const ornament = state.unlocked.find(o => o.id === placement?.ornament);
+        const button = createElement("button", "winter-tree__slot", ornament ? symbols[ornament.shape] : "+");
+        button.type = "button"; button.dataset.treeSlot = String(index);
+        button.style.left = `${x}%`; button.style.top = `${y}%`;
+        button.classList.toggle("is-filled", !!ornament);
+        if (ornament) button.style.color = ornament.color;
+        button.disabled = index === 0 ? !state.unlocked.some(o => o.id === "topper") : !state.unlocked.length;
+        button.setAttribute("aria-label", `${index === 0 ? "Верхушка" : "Место " + index}: ${ornament ? ornament.label : "без украшения"}`);
+        button.addEventListener("click", () => {
+          if (select.value && (index === 0) !== (select.value === "topper")) {
+            notice.textContent = index === 0 ? "На верхушку можно поставить звезду за весь маршрут." : "Для звезды выберите верхушку ёлки.";
+            return;
+          }
+          placements = placements.filter(p => p.slot !== index && (!select.value || p.ornament !== select.value));
+          if (select.value) placements.push({ slot: index, ornament: select.value });
+          paint(); stage.querySelector(`[data-tree-slot="${index}"]`).focus();
+          notice.textContent = "Есть несохранённые изменения.";
+        });
+        stage.appendChild(button);
+      });
+      const visited = state.pages.filter(p => p.visited).length;
+      progressText.textContent = `Просмотрено страниц: ${visited} из ${state.pages.length}. Украшений: ${state.unlocked.length}.`;
+      progress.max = state.pages.length; progress.value = visited;
+      clear(list);
+      state.pages.forEach(p => {
+        const item = createElement("li");
+        const link = createElement("a", null, `${p.visited ? "✓" : "○"} ${p.label}${p.visited ? " — украшение получено" : " — открыть и получить украшение"}`);
+        link.href = p.path; link.target = "_blank"; link.rel = "noopener"; item.appendChild(link); list.appendChild(item);
+      });
+      save.disabled = JSON.stringify(placements) === JSON.stringify(saved);
+    }
+    undo.addEventListener("click", () => { placements = saved.map(p => ({ ...p })); paint(); notice.textContent = "Вернули сохранённую ёлку."; });
+    refresh.addEventListener("click", async () => {
+      refresh.disabled = true;
+      const result = await requestJson("/api/user/winter");
+      refresh.disabled = false;
+      if (result.state === "ok") { state = result.data; paint(); notice.textContent = "Украшения обновлены. Несохранённый наряд остался на ёлке."; }
+      else notice.textContent = "Не удалось обновить украшения. Попробуйте ещё раз.";
+    });
+    save.addEventListener("click", async () => {
+      const submitted = placements.map(p => ({ ...p }));
+      box.querySelectorAll("button, select").forEach(c => { c.disabled = true; });
+      notice.textContent = "Сохраняем ёлку…";
+      const result = await winterRequest(user, "/api/user/winter/tree", { placements: submitted });
+      box.querySelectorAll("button, select").forEach(c => { c.disabled = false; });
+      if (result.state === "ok") { state = result.data; saved = state.placements.map(p => ({ ...p })); placements = saved.map(p => ({ ...p })); }
+      paint();
+      notice.textContent = result.state === "ok" ? "Ёлка сохранена." : result.status === 401 ? "Войдите снова, чтобы сохранить ёлку. Ваш наряд остался здесь." : "Не удалось сохранить ёлку. Ваш наряд остался здесь — попробуйте ещё раз.";
+      if (result.status === 401) {
+        const login = createElement("a", null, " Открыть вход в новой вкладке");
+        login.href = "/login"; login.target = "_blank"; login.rel = "noopener noreferrer";
+        notice.appendChild(login);
+      }
+    });
+    paint();
   }
 
   async function loadAccount(host) {
@@ -595,7 +731,9 @@
       renderError(host, "Каталог тестов недоступен. Попробуйте снова.", () => loadTestCatalog(host));
       return;
     }
-    const kind = host.dataset.testKind;
+    const kindFilter = document.querySelector("[data-tests-kind]");
+    const kind = host.dataset.testKind || kindFilter?.value;
+    if (kindFilter) kindFilter.onchange = () => loadTestCatalog(host);
     const items = result.data.filter((test) => {
       const category = (test.slug || "").startsWith("quotes-") ? "quotes" : (test.slug || "").startsWith("fun-") ? "fun" : "physics";
       return !kind || category === kind;
@@ -781,8 +919,29 @@
       return;
     }
     clear(host);
+    const topicFilter = document.querySelector("[data-ege-topic]");
+    if (topicFilter) {
+      const selected = topicFilter.value;
+      clear(topicFilter);
+      const allTopics = createElement("option", null, "Все темы");
+      allTopics.value = "";
+      topicFilter.appendChild(allTopics);
+      [...new Set(result.data.map((task) => task.topic))].forEach((topic) => {
+        const option = createElement("option", null, topic);
+        option.value = topic;
+        topicFilter.appendChild(option);
+      });
+      if ([...topicFilter.options].some((option) => option.value === selected)) topicFilter.value = selected;
+      topicFilter.onchange = () => {
+        host.querySelectorAll("[data-task-topic]").forEach((card) => {
+          card.hidden = !!topicFilter.value && card.dataset.taskTopic !== topicFilter.value;
+        });
+      };
+    }
     result.data.forEach((task, index) => {
       const card = createElement("article", "panel");
+      card.dataset.taskTopic = task.topic;
+      card.hidden = !!topicFilter?.value && topicFilter.value !== task.topic;
       card.appendChild(createElement("h3", null, `${index + 1}. ${task.topic}`));
       card.appendChild(createElement("p", null, task.prompt));
       const form = createElement("form", "form");
@@ -916,8 +1075,23 @@
     const list = document.querySelector("[data-events]");
     const previous = document.querySelector("[data-month-previous]");
     const next = document.querySelector("[data-month-next]");
+    const yearSelect = document.querySelector("[data-calendar-year]");
+
+    function updateYears() {
+      if (!yearSelect) return;
+      clear(yearSelect);
+      const firstYear = Math.min(2024, current.getFullYear());
+      const lastYear = Math.max(new Date().getFullYear() + 1, current.getFullYear());
+      for (let year = firstYear; year <= lastYear; year += 1) {
+        const option = createElement("option", null, String(year));
+        option.value = String(year);
+        yearSelect.appendChild(option);
+      }
+      yearSelect.value = String(current.getFullYear());
+    }
 
     function paint() {
+      updateYears();
       renderCalendar(host, current, events, (date) => {
         selectedDay = date;
         paint();
@@ -934,7 +1108,7 @@
       clear(list);
       selected.forEach((event) => {
         const item = createElement("article", "state");
-        item.appendChild(createElement("p", "muted", formatDate(event.event_date)));
+        item.appendChild(createElement("p", "muted", `${formatDate(event.event_date)} · ${event.annual ? "Дата физики" : "Событие проекта"}`));
         item.appendChild(createElement("h3", null, event.title));
         item.appendChild(createElement("p", null, event.description || ""));
         const source = publicLink(event.source);
@@ -980,6 +1154,15 @@
     if (next) {
       next.addEventListener("click", () => shift(1));
     }
+    if (yearSelect) {
+      yearSelect.addEventListener("change", () => {
+        current = new Date(Number(yearSelect.value), current.getMonth(), 1);
+        selectedDay = null;
+        loadEvents();
+        paint();
+      });
+    }
+    updateYears();
     renderCalendar(host, current, events);
     if (list) loadEvents();
   }

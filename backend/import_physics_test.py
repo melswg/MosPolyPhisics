@@ -1,6 +1,7 @@
 """Explicit, repeatable import of five reviewed team questions; never runs at startup."""
 
 import argparse
+from sqlite3 import Connection
 from pathlib import Path
 
 from backend.models import connect, init_db
@@ -24,7 +25,7 @@ QUESTIONS = [
      "Движение шарика, брошенного вверх", "Движение капли дождя", 1,
      "Стрелка часов вращается вокруг неподвижной оси крепления. Её точки вне оси описывают окружности. Перемещение тела по прямой — поступательное движение.",
      SOURCE_BASE + "6-1-rotation-angle-and-angular-velocity"),
-    ("Какой закон описывает силы взаимодействия двух тел?",
+    ("Какой закон утверждает, что силы, с которыми два тела действуют друг на друга, равны по модулю, противоположны по направлению и приложены к разным телам?",
      "Первый закон Ньютона", "Второй закон Ньютона", "Третий закон Ньютона", "Закон всемирного тяготения", 2,
      "По третьему закону Ньютона силы взаимодействия равны по модулю и противоположны по направлению. Они приложены к разным телам, поэтому не уравновешивают друг друга на одном теле.",
      SOURCE_BASE + "4-4-newtons-third-law-of-motion-symmetry-in-forces"),
@@ -33,6 +34,25 @@ QUESTIONS = [
      "Выталкивающая сила равна весу вытесненной среды: F = ρgV. Здесь ρ — плотность среды, V — объём погружённой части тела. В однородном поле тяжести сила направлена вверх.",
      SOURCE_BASE + "11-7-archimedes-principle"),
 ]
+
+LEGACY_QUESTIONS = [*QUESTIONS]
+LEGACY_QUESTIONS[3] = ("Какой закон описывает силы взаимодействия двух тел?", *QUESTIONS[3][1:])
+
+
+def validate_existing_questions(rows: list[tuple], questions: list[tuple]) -> bool:
+    """Recognize only the exact original wording; owner edits remain protected."""
+    if rows == questions:
+        return False
+    if questions == QUESTIONS and rows == LEGACY_QUESTIONS:
+        return True
+    raise ValueError("Existing test differs; no questions were overwritten")
+
+
+def update_legacy_wording(conn: Connection, test_id: int) -> None:
+    cursor = conn.execute("UPDATE test_questions SET prompt=? WHERE test_id=? AND sort_order=3 AND prompt=?",
+                          (QUESTIONS[3][0], test_id, LEGACY_QUESTIONS[3][0]))
+    if cursor.rowcount != 1:
+        raise ValueError("Legacy question changed; no questions were overwritten")
 
 
 def import_test(database: Path) -> int:
@@ -45,8 +65,8 @@ def import_test(database: Path) -> int:
             rows = conn.execute("""SELECT prompt,option_a,option_b,option_c,option_d,
                 correct_index,explanation,source FROM test_questions WHERE test_id=?
                 ORDER BY sort_order,id""", (existing["id"],)).fetchall()
-            if [tuple(row) for row in rows] != QUESTIONS:
-                raise ValueError("Existing test differs; no questions were overwritten")
+            if validate_existing_questions([tuple(row) for row in rows], QUESTIONS):
+                update_legacy_wording(conn, existing["id"])
             return existing["id"]
         cursor = conn.execute("INSERT INTO tests(title,description,slug) VALUES (?,?,?)",
                               (TITLE, DESCRIPTION, SLUG))

@@ -7,10 +7,10 @@
 <meta name="description" content="Задания ЕГЭ по физике с решениями и разбором.">
 <link rel="icon" href="/assets/brand/favicon.svg?v=20261021" type="image/svg+xml">
 <script src="/static/js/theme-init.js"></script>
-<link rel="stylesheet" href="/static/css/styles.css?v=20261026-avatar-layout">
-<script src="/static/js/avatar.js?v=20261026-orbit-depth" defer></script>
+<link rel="stylesheet" href="/static/css/styles.css?v=20261116-content">
+<script src="/static/js/avatar.js?v=20261129-winter" defer></script>
 <script src="/static/js/typography.js?v=20261022-footer-copy" defer></script>
-<script src="/static/js/site.js?v=20261024-avatar-set" defer></script>
+<script src="/static/js/site.js?v=20261129-winter" defer></script>
 </head>
 <body>
 <a class="skip" href="#content">Перейти к содержанию</a>
@@ -50,12 +50,15 @@
 <main id="content" class="wrap">
   <div class="page-head">
     <h1>Подготовка к ЕГЭ</h1>
-    <p>Десять тренировочных задач с кратким числовым ответом: механика, тепловые явления, электричество и колебания. После проверки — формула и разбор решения.</p>
+    <p>25 тренировочных задач с числовым ответом: от механики и теплоты до электричества и атомного ядра. Выберите тему; после проверки появятся формула и разбор решения.</p>
   </div>
 
   <section class="panel" aria-labelledby="tasks-title">
     <h2 id="tasks-title">Тренировка базовых навыков</h2>
     <p>Это авторские тренировочные задачи, а не официальный вариант ЕГЭ. Введите число без единиц измерения; для дробной части подходят точка и запятая. Вход не нужен.</p>
+    <label class="form__field" for="ege-topic">Тема заданий
+      <select id="ege-topic" data-ege-topic><option value="">Все темы</option></select>
+    </label>
     <div data-ege><p role="status">Загружаем задания…</p></div>
   </section>
 

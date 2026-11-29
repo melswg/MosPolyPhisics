@@ -7,11 +7,12 @@ from pydantic import BaseModel, ConfigDict
 
 class AvatarConfig(BaseModel):
     model_config = ConfigDict(extra="forbid")
-    color: Literal["purple", "blue", "mint", "pink", "gold"] = "purple"
+    color: Literal["purple", "blue", "mint", "pink", "gold", "snow"] = "purple"
     face: Literal["smile", "wink", "wow", "happy"] = "smile"
-    outfit: Literal["none", "labcoat", "hoodie"] = "none"
-    accessory: Literal["none", "glasses", "goggles", "headphones"] = "none"
-    hat: Literal["none", "graduate", "space"] = "none"
+    outfit: Literal["none", "labcoat", "hoodie", "winter_sweater", "winter_scarf"] = "none"
+    accessory: Literal["none", "glasses", "goggles", "headphones", "snowflake"] = "none"
+    hat: Literal["none", "graduate", "space", "winter_hat", "santa_hat"] = "none"
+    snowflake_color: Literal["ice", "lilac", "rose", "gold"] = "ice"
 
 
 AVATAR_OPTIONS = {
@@ -28,3 +29,13 @@ AVATAR_PRESETS = [
     {"label": "Космонавт", "config": AvatarConfig(color="blue", face="wow", hat="space").model_dump()},
     {"label": "Квантовый студент", "config": AvatarConfig(color="gold", face="wink", outfit="hoodie", hat="graduate").model_dump()},
 ]
+
+AVATAR_OPTIONS["color"]["choices"].append(["snow", "Снежный"])
+AVATAR_OPTIONS["outfit"]["choices"].extend([["winter_sweater", "Зимний свитер"], ["winter_scarf", "Тёплый шарф"]])
+AVATAR_OPTIONS["accessory"]["choices"].append(["snowflake", "Снежинка"])
+AVATAR_OPTIONS["hat"]["choices"].extend([["winter_hat", "Вязаная шапка"], ["santa_hat", "Новогодняя шапочка"]])
+AVATAR_OPTIONS["snowflake_color"] = {"label": "Оттенок снежинки", "choices": [["ice", "Ледяной"], ["lilac", "Сиреневый"], ["rose", "Розовый"], ["gold", "Золотой"]]}
+AVATAR_PRESETS.extend([
+    {"label": "Снежный Симплик", "config": AvatarConfig(color="snow", outfit="winter_scarf", hat="winter_hat", accessory="snowflake").model_dump()},
+    {"label": "Новогодний Симплик", "config": AvatarConfig(outfit="winter_sweater", hat="santa_hat", accessory="snowflake", snowflake_color="gold").model_dump()},
+])

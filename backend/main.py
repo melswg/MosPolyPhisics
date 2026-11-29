@@ -19,7 +19,8 @@ from pathlib import Path
 from backend.email_service import send_password_reset
 from backend.news_sync import media_directory, sheet_config, sync_loop
 from backend import quote_sync
-from backend.physics_calendar import annual_physics_events
+from backend import winter
+from backend.physics_calendar import annual_physics_events, project_history_events
 from backend.avatars import AvatarConfig, AVATAR_OPTIONS, AVATAR_PRESETS
 from backend.models import (
     init_db,
@@ -269,7 +270,8 @@ def api_test_submit(body: TestSubmitBody):
 
 @app.get("/api/calendar")
 def api_calendar(year: Optional[int] = Query(None, ge=1900, le=2100)):
-    events = get_calendar_events() + annual_physics_events(year or datetime.now().year)
+    selected_year = year or datetime.now().year
+    events = get_calendar_events() + project_history_events(selected_year) + annual_physics_events(selected_year)
     return sorted(events, key=lambda event: event["event_date"])
 
 
@@ -370,6 +372,39 @@ def update_avatar(
     config = body.model_dump()
     save_user_avatar(user["id"], config)
     return {"avatar": config}
+
+
+@app.get("/api/user/winter")
+def winter_state(response: Response, user: Dict[str, Any] = Depends(get_current_user)) -> dict:
+    response.headers["Cache-Control"] = "no-store"
+    return winter.get_winter_state(user["id"])
+
+
+def _winter_csrf(user: dict, token: Optional[str]) -> None:
+    if not token or not secrets.compare_digest(token, user["csrf_token"]):
+        raise HTTPException(status_code=403, detail="Проверка запроса не пройдена")
+
+
+@app.post("/api/user/winter/visit")
+def winter_visit(body: winter.VisitBody, user: Dict[str, Any] = Depends(get_current_user),
+                 x_csrf_token: Optional[str] = Header(None)) -> dict:
+    _winter_csrf(user, x_csrf_token)
+    try:
+        return winter.record_visit(user["id"], body.page)
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+
+@app.post("/api/user/winter/tree")
+def winter_tree(body: winter.TreeBody, user: Dict[str, Any] = Depends(get_current_user),
+                x_csrf_token: Optional[str] = Header(None)) -> dict:
+    _winter_csrf(user, x_csrf_token)
+    try:
+        return winter.save_tree(user["id"], body)
+    except PermissionError as error:
+        raise HTTPException(status_code=403, detail=str(error)) from error
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
 
 
 @app.post("/api/logout", status_code=204)

@@ -7,10 +7,10 @@
 <meta name="description" content="Календарь подтверждённых событий проекта «МосПолиФизикс».">
 <link rel="icon" href="/assets/brand/favicon.svg?v=20261021" type="image/svg+xml">
 <script src="/static/js/theme-init.js"></script>
-<link rel="stylesheet" href="/static/css/styles.css?v=20261026-avatar-layout">
-<script src="/static/js/avatar.js?v=20261026-orbit-depth" defer></script>
+<link rel="stylesheet" href="/static/css/styles.css?v=20261116-content">
+<script src="/static/js/avatar.js?v=20261129-winter" defer></script>
 <script src="/static/js/typography.js?v=20261022-footer-copy" defer></script>
-<script src="/static/js/site.js?v=20261024-avatar-set" defer></script>
+<script src="/static/js/site.js?v=20261129-winter" defer></script>
 </head>
 <body>
 <a class="skip" href="#content">Перейти к содержанию</a>
@@ -50,11 +50,15 @@
 <main id="content" class="wrap">
   <div class="page-head">
     <h1>Календарь событий</h1>
-    <p>Научные праздники, дни рождения физиков и события проекта. Выберите месяц и день: точка рядом с числом отмечает важную дату.</p>
+    <p>Открытия, научные праздники и история нашей команды. События проекта показаны в своих годах, памятные даты физики повторяются ежегодно. Точка рядом с числом отмечает важную дату.</p>
   </div>
 
   <section class="panel" aria-labelledby="month-title">
     <h2 id="month-title">Месяц</h2>
+    <div class="form__field">
+      <label for="calendar-year">Год</label>
+      <select id="calendar-year" data-calendar-year></select>
+    </div>
     <div class="month-nav">
       <button class="month-nav__button" type="button" data-month-previous aria-label="Предыдущий месяц">←</button>
       <p class="month-nav__label" data-month-label>месяц</p>

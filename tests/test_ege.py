@@ -13,16 +13,18 @@ def client(tmp_path, monkeypatch):
         yield test_client
 
 
-def test_all_ten_tasks_are_public_and_answers_only_appear_after_submission(client):
+def test_all_tasks_are_public_and_answers_only_appear_after_submission(client):
     tasks = client.get("/api/ege").json()
-    assert len(tasks) == 10
+    assert len(tasks) == 25
     assert all(set(task) == {"id", "topic", "prompt", "unit"} for task in tasks)
-    for task_id, answer in enumerate(["3", "2", "2", "9", "40", "5000", "8400", "6", "4", "50"], 1):
+    for task_id, answer in enumerate(["3", "2", "2", "9", "40", "5000", "8400", "6", "4", "50", "16", "15", "6", "10", "1", "8", "200", "9", "2", "0.4", "40", "15", "2", "4", "250"], 1):
         result = client.post("/api/ege/submit", json={"task_id": task_id, "answer": answer})
         assert result.status_code == 200
         assert result.json()["is_correct"] is True
         assert result.json()["explanation"] and result.json()["source"].startswith("https://")
     assert client.post("/api/ege/submit", json={"task_id": 1, "answer": "4"}).json()["is_correct"] is False
+    assert client.post("/api/ege/submit", json={"task_id": 20, "answer": "0,4"}).json()["is_correct"] is True
+    assert client.post("/api/ege/submit", json={"task_id": 25, "answer": "250000"}).json()["is_correct"] is False
 
 
 @pytest.mark.parametrize("answer", [" 3,0 ", "3.000", "+3", "003"])

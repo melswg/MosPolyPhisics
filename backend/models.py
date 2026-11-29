@@ -296,6 +296,15 @@ def init_db(db_path: Optional[Union[str, Path]] = None) -> bool:
                 cur.execute("ALTER TABLE test_questions ADD COLUMN source TEXT NOT NULL DEFAULT ''")
                 _record_schema_migration(cur, 7, "test answer explanations and sources")
 
+            cur.execute("SELECT 1 FROM schema_migrations WHERE version = 8")
+            if not cur.fetchone():
+                cur.execute("""CREATE TABLE user_winter (
+                    user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+                    visited_pages TEXT NOT NULL DEFAULT '[]',
+                    tree_config TEXT NOT NULL DEFAULT '[]'
+                )""")
+                _record_schema_migration(cur, 8, "winter exploration and decorated tree")
+
             cur.execute("SELECT COUNT(*) as cnt FROM quotes")
             if seed_demo and cur.fetchone()["cnt"] == 0:
                 demo_quotes = [

@@ -17,15 +17,18 @@
     host.replaceChildren();
     host.classList.add("simplik");
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-    svg.setAttribute("viewBox", orbits ? "0 0 1000 1000" : "240 220 520 520");
+    const winterHat = ["winter_hat", "santa_hat"].includes(config.hat);
+    const winterLook = winterHat || ["winter_sweater", "winter_scarf"].includes(config.outfit);
+    svg.setAttribute("viewBox", orbits ? "0 0 1000 1000" : winterLook && !space ? "200 100 600 710" : "240 220 520 520");
     svg.setAttribute("aria-hidden", "true");
     host.appendChild(svg);
     const skinId = `simplik-skin-${renderId++}`;
     const defs = shape(svg, "defs", {});
     const gradient = shape(defs, "radialGradient", { id: skinId, cx: ".7", cy: ".3", r: ".85" });
-    shape(gradient, "stop", { offset: 0, "stop-color": "#D9A3EF" });
-    shape(gradient, "stop", { offset: .55, "stop-color": "#B472CF" });
-    shape(gradient, "stop", { offset: 1, "stop-color": "#713E91" });
+    const skin = config.color === "snow" ? ["#F4FDFF", "#BDE9F3", "#70A8C5"] : ["#D9A3EF", "#B472CF", "#713E91"];
+    shape(gradient, "stop", { offset: 0, "stop-color": skin[0] });
+    shape(gradient, "stop", { offset: .55, "stop-color": skin[1] });
+    shape(gradient, "stop", { offset: 1, "stop-color": skin[2] });
     let drawForegroundOrbits = () => {};
     // Геометрия снята с рендера mas.svg на главной, относительно той же сферы.
     if (orbits) {
@@ -78,7 +81,12 @@
       shape(svg, "image", { href: `/assets/avatar/${name}.png?v=20261024`, x: 0, y: 0, width: 1000, height: 1000, ...attributes });
     }
 
+    function winterLayer(name) {
+      shape(svg, "image", { href: `/assets/avatar/${name}.svg?v=20261129`, x: 0, y: 0, width: 1000, height: 1000 });
+    }
+
     if (!space && (config.outfit === "labcoat" || config.outfit === "hoodie")) layer(config.outfit);
+    if (!space && ["winter_sweater", "winter_scarf"].includes(config.outfit)) winterLayer(config.outfit);
     if (["happy", "wink", "wow"].includes(config.face)) {
       layer(config.face);
     } else {
@@ -97,7 +105,16 @@
     }
     if (config.hat === "graduate") layer("graduate");
     else if (space) layer("space");
+    else if (winterHat) winterLayer(config.hat);
     drawForegroundOrbits();
+    if (config.accessory === "snowflake") {
+      const colors = { ice: "#B8EEFF", lilac: "#D9BEFF", rose: "#FFBEDB", gold: "#FFE29A" };
+      const snowflake = shape(svg, "g", { "data-snowflake": "", transform: "translate(624 597)", stroke: colors[config.snowflake_color] || colors.ice, "stroke-width": 5, "stroke-linecap": "round" });
+      shape(snowflake, "circle", { r: 39, fill: "#27344D", stroke: "#D8EDF4", "stroke-width": 2 });
+      [0, 60, 120].forEach(angle => {
+        shape(snowflake, "path", { d: "M0 -28V28M-7 -20L0 -13L7 -20M-7 20L0 13L7 20", transform: `rotate(${angle})` });
+      });
+    }
   }
 
   window.MosAvatar = { render };

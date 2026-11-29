@@ -3,7 +3,8 @@
 import argparse
 from pathlib import Path
 
-from backend.import_physics_test import DESCRIPTION, QUESTIONS, SLUG, SOURCE_BASE, TITLE
+from backend.import_physics_test import DESCRIPTION, QUESTIONS, SLUG, SOURCE_BASE, TITLE, validate_existing_questions, update_legacy_wording
+from backend.learning_sets_2026_11 import NOVEMBER_TESTS
 from backend.models import connect, init_db
 
 TESTS = [
@@ -68,6 +69,8 @@ TESTS.append(("quotes-scientific-thinking", "Цитаты: авторы и на�
      "Речь об опоре на уже полученные знания. В письме Ньютон обсуждает оптические исследования Декарта и Гука; контекст приведён в Newton Project.", NEWTON),
 ]))
 
+TESTS.extend(NOVEMBER_TESTS)
+
 
 def import_tests(database: Path, definitions: list = TESTS) -> list[int]:
     """Validate all existing sets before inserting; preserve edits, IDs and other data."""
@@ -76,6 +79,7 @@ def import_tests(database: Path, definitions: list = TESTS) -> list[int]:
     with connect(database) as conn, conn:
         conn.execute("BEGIN IMMEDIATE")
         existing_ids = {}
+        revisions = []
         for slug, title, description, questions in definitions:
             existing = conn.execute("SELECT id,title,description FROM tests WHERE slug=?", (slug,)).fetchone()
             if not existing:
@@ -83,9 +87,17 @@ def import_tests(database: Path, definitions: list = TESTS) -> list[int]:
             rows = conn.execute("""SELECT prompt,option_a,option_b,option_c,option_d,
                 correct_index,explanation,source FROM test_questions WHERE test_id=?
                 ORDER BY sort_order,id""", (existing["id"],)).fetchall()
-            if existing["title"] != title or existing["description"] != description or [tuple(row) for row in rows] != questions:
+            if existing["title"] != title or existing["description"] != description:
                 raise ValueError(f"Existing test {slug} differs; no tests were overwritten")
+            try:
+                needs_revision = validate_existing_questions([tuple(row) for row in rows], questions)
+            except ValueError as error:
+                raise ValueError(f"Existing test {slug} differs; no tests were overwritten") from error
+            if needs_revision:
+                revisions.append(existing["id"])
             existing_ids[slug] = existing["id"]
+        for test_id in revisions:
+            update_legacy_wording(conn, test_id)
         ids = []
         for slug, title, description, questions in definitions:
             if slug in existing_ids:

@@ -7,10 +7,10 @@
 <meta name="description" content="Тесты по физике, викторина цитат, задания ЕГЭ и развлекательные тесты.">
 <link rel="icon" href="/assets/brand/favicon.svg?v=20261021" type="image/svg+xml">
 <script src="/static/js/theme-init.js"></script>
-<link rel="stylesheet" href="/static/css/styles.css?v=20261026-avatar-layout">
-<script src="/static/js/avatar.js?v=20261026-orbit-depth" defer></script>
+<link rel="stylesheet" href="/static/css/styles.css?v=20261116-content">
+<script src="/static/js/avatar.js?v=20261129-winter" defer></script>
 <script src="/static/js/typography.js?v=20261022-footer-copy" defer></script>
-<script src="/static/js/site.js?v=20261024-avatar-set" defer></script>
+<script src="/static/js/site.js?v=20261129-winter" defer></script>
 </head>
 <body>
 <a class="skip" href="#content">Перейти к содержанию</a>
@@ -51,10 +51,23 @@
   <div class="page-head">
     <h1>Тесты</h1>
     <p>Выберите опубликованный тест и проверьте знания. Вход не нужен; после отправки вы увидите результат и объяснения.</p>
+    <div class="form__actions">
+      <a class="btn" href="/ege">Решать задачи ЕГЭ</a>
+      <a class="btn btn--ghost" href="#published-title">Выбрать тест</a>
+    </div>
   </div>
 
   <section class="panel" aria-labelledby="published-title">
     <h2 id="published-title">Опубликованные тесты</h2>
+    <div class="form__field">
+      <label for="tests-kind">Что хотите пройти?</label>
+      <select id="tests-kind" data-tests-kind>
+        <option value="">Все тесты</option>
+        <option value="physics">Тесты по физике</option>
+        <option value="fun">Физика вокруг нас</option>
+        <option value="quotes">Викторина цитат</option>
+      </select>
+    </div>
     <div data-tests><p>Загружаем тесты…</p></div>
   </section>
 
@@ -65,7 +78,7 @@
         <a class="card" href="/test?kind=physics">
           <div>
           <h3>Тест по физике</h3>
-          <p>Механика, свет, электричество и волны. В каждом наборе — пять вопросов с разбором.</p>
+            <p>Механика, теплота, электричество, свет и атом. Наборы по 5–10 вопросов с разбором.</p>
           </div>
         </a>
       </li>
@@ -81,7 +94,7 @@
         <a class="card" href="/ege">
           <div>
             <h3>Задания ЕГЭ</h3>
-            <p>Десять тренировочных задач: числовой ответ, проверка и пошаговый разбор.</p>
+            <p>25 тренировочных задач: выбор темы, числовой ответ, проверка и пошаговый разбор.</p>
           </div>
         </a>
       </li>
