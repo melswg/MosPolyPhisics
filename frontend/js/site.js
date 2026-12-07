@@ -613,7 +613,9 @@
     const tools = createElement("div", "winter-tree__tools");
     const label = createElement("label", null, "Украшение"); label.htmlFor = "winter-ornament";
     const select = createElement("select"); select.id = label.htmlFor;
-    const instructions = createElement("p", "muted", "Выберите украшение, затем нажмите на место на ёлке. Уже размещённое украшение можно перенести. Чтобы снять его, выберите «Убрать украшение».");
+    const instructions = createElement("p", "muted", "Перетащите игрушку из коллекции на ёлку или между местами. Можно также выбрать украшение и нажать на место мышью или с клавиатуры. Чтобы снять игрушку, выберите «Убрать украшение» и нажмите на неё.");
+    const palette = createElement("div", "winter-tree__palette");
+    palette.setAttribute("role", "group"); palette.setAttribute("aria-label", "Коллекция украшений");
     const progressText = createElement("p");
     const progress = createElement("progress", "winter-tree__progress");
     progress.setAttribute("aria-label", "Просмотренные страницы");
@@ -626,10 +628,62 @@
     route.appendChild(createElement("summary", null, "Страницы и украшения"));
     const list = createElement("ul"); route.appendChild(list);
     actions.append(save, undo, refresh);
-    tools.append(progressText, progress, label, select, instructions, actions, notice, route);
+    tools.append(progressText, progress, instructions, palette, label, select, actions, notice, route);
     layout.append(stage, tools); box.appendChild(layout);
     const slots = [[50, 10], [50, 27], [38, 37], [62, 37], [29, 49], [50, 48], [71, 49], [23, 64], [41, 61], [59, 61], [77, 64], [50, 76]];
     const symbols = { ball: "●", star: "★", snowflake: "❄", diamond: "◆" };
+    let dragging = null, suppressClick = false;
+    function place(ornamentId, index) {
+      if (ornamentId && (index === 0) !== (ornamentId === "topper")) {
+        notice.textContent = index === 0 ? "На верхушку можно поставить звезду за весь маршрут." : "Для звезды выберите верхушку ёлки.";
+        return;
+      }
+      placements = placements.filter(p => p.slot !== index && (!ornamentId || p.ornament !== ornamentId));
+      if (ornamentId) placements.push({ slot: index, ornament: ornamentId });
+      paint(); stage.querySelector(`[data-tree-slot="${index}"]`).focus();
+      notice.textContent = "Есть несохранённые изменения.";
+    }
+    function draggable(button, ornament) {
+      button.addEventListener("pointerdown", event => {
+        if (event.button !== 0 || button.disabled) return;
+        dragging = { id: ornament.id, x: event.clientX, y: event.clientY, moved: false, ghost: null };
+        button.setPointerCapture(event.pointerId);
+      });
+      button.addEventListener("pointermove", event => {
+        if (!dragging || !button.hasPointerCapture(event.pointerId)) return;
+        if (!dragging.moved && Math.hypot(event.clientX - dragging.x, event.clientY - dragging.y) < 7) return;
+        if (!dragging.moved) {
+          dragging.moved = true;
+          dragging.ghost = createElement("span", "winter-tree__ghost", symbols[ornament.shape]);
+          dragging.ghost.style.color = ornament.color;
+          dragging.ghost.setAttribute("aria-hidden", "true");
+          document.body.appendChild(dragging.ghost);
+        }
+        dragging.ghost.style.left = `${event.clientX}px`; dragging.ghost.style.top = `${event.clientY}px`;
+        const target = document.elementFromPoint(event.clientX, event.clientY)?.closest("[data-tree-slot]");
+        stage.querySelectorAll(".is-drop-target").forEach(e => e.classList.remove("is-drop-target"));
+        if (target && !target.disabled && (target.dataset.treeSlot === "0") === (ornament.id === "topper")) target.classList.add("is-drop-target");
+      });
+      function finish(event) {
+        if (!dragging || !button.hasPointerCapture(event.pointerId)) return;
+        const current = dragging; dragging = null;
+        current.ghost?.remove();
+        button.releasePointerCapture(event.pointerId);
+        stage.querySelectorAll(".is-drop-target").forEach(e => e.classList.remove("is-drop-target"));
+        if (!current.moved) return;
+        suppressClick = true; setTimeout(() => { suppressClick = false; }, 0);
+        if (event.type !== "pointerup") return;
+        const target = document.elementFromPoint(event.clientX, event.clientY)?.closest("[data-tree-slot]");
+        if (target && !target.disabled) place(current.id, Number(target.dataset.treeSlot));
+        else notice.textContent = "Перетащите украшение на круглое место на ёлке. Наряд не изменён.";
+      }
+      button.addEventListener("pointerup", finish);
+      button.addEventListener("pointercancel", finish);
+      button.addEventListener("lostpointercapture", () => {
+        if (dragging) { dragging.ghost?.remove(); dragging = null; }
+      });
+    }
+    select.addEventListener("change", paint);
     function paint() {
       const chosen = select.value;
       const firstPaint = select.options.length === 0;
@@ -639,6 +693,18 @@
         const option = createElement("option", null, `${symbols[o.shape]} ${o.label}`); option.value = o.id; select.appendChild(option);
       });
       select.value = firstPaint ? state.unlocked[0]?.id || "" : state.unlocked.some(o => o.id === chosen) ? chosen : "";
+      clear(palette);
+      state.unlocked.forEach(o => {
+        const toy = createElement("button", "winter-tree__toy"); toy.type = "button";
+        toy.dataset.ornament = o.id;
+        toy.setAttribute("aria-pressed", String(select.value === o.id));
+        const icon = createElement("span", "winter-tree__toy-icon", symbols[o.shape]);
+        icon.style.color = o.color; icon.setAttribute("aria-hidden", "true");
+        toy.append(icon, createElement("span", null, o.label));
+        toy.addEventListener("click", event => { if (!suppressClick || event.detail === 0) { select.value = o.id; paint(); palette.querySelector(`[data-ornament="${o.id}"]`).focus(); } });
+        draggable(toy, o); palette.appendChild(toy);
+      });
+      if (!state.unlocked.length) palette.appendChild(createElement("p", "muted", "Откройте первую страницу из маршрута ниже, чтобы получить игрушку."));
       clear(stage);
       const tree = createElement("img", "winter-tree__drawing"); tree.src = "/assets/seasonal/tree.svg"; tree.alt = "";
       stage.appendChild(tree);
@@ -652,16 +718,8 @@
         if (ornament) button.style.color = ornament.color;
         button.disabled = index === 0 ? !state.unlocked.some(o => o.id === "topper") : !state.unlocked.length;
         button.setAttribute("aria-label", `${index === 0 ? "Верхушка" : "Место " + index}: ${ornament ? ornament.label : "без украшения"}`);
-        button.addEventListener("click", () => {
-          if (select.value && (index === 0) !== (select.value === "topper")) {
-            notice.textContent = index === 0 ? "На верхушку можно поставить звезду за весь маршрут." : "Для звезды выберите верхушку ёлки.";
-            return;
-          }
-          placements = placements.filter(p => p.slot !== index && (!select.value || p.ornament !== select.value));
-          if (select.value) placements.push({ slot: index, ornament: select.value });
-          paint(); stage.querySelector(`[data-tree-slot="${index}"]`).focus();
-          notice.textContent = "Есть несохранённые изменения.";
-        });
+        button.addEventListener("click", event => { if (!suppressClick || event.detail === 0) place(select.value, index); });
+        if (ornament) draggable(button, ornament);
         stage.appendChild(button);
       });
       const visited = state.pages.filter(p => p.visited).length;
@@ -746,12 +804,15 @@
     const list = createElement("ul", "cards cards--catalog cards--pairs");
     items.forEach((test) => {
       const item = createElement("li");
-      const link = createElement("a", "card");
+      const link = createElement("a", "card quiz-card");
       link.href = `/test?id=${encodeURIComponent(test.id)}`;
       const content = createElement("div");
+      const category = (test.slug || "").startsWith("quotes-") ? "Цитаты учёных" : (test.slug || "").startsWith("fun-") ? "Физика вокруг нас" : "Физика";
+      content.appendChild(createElement("span", "quiz-card__category", category));
       content.appendChild(createElement("h3", null, test.title));
       content.appendChild(createElement("p", null, test.description || "Проверьте знания по физике."));
-      content.appendChild(createElement("p", "muted", `Вопросов: ${test.question_count}`));
+      content.appendChild(createElement("p", "quiz-card__meta", `${test.question_count} вопросов · С разбором ответов`));
+      content.appendChild(createElement("span", "quiz-card__start", "Начать тест →"));
       link.appendChild(content);
       item.appendChild(link);
       list.appendChild(item);
@@ -761,24 +822,35 @@
 
   function renderQuestions(host, test) {
     clear(host);
-    const form = createElement("form", "form");
+    const form = createElement("form", "form quiz-form");
     form.noValidate = true;
     host.appendChild(createElement("h2", null, test.title));
     if (test.description) {
       host.appendChild(createElement("p", "muted", test.description));
     }
-    (test.questions || []).forEach((question, index) => {
-      const field = createElement("fieldset", "form__field");
+    const questions = test.questions || [];
+    const progressBox = createElement("div", "quiz-progress");
+    const progressText = createElement("p", null, `Выбрано ответов: 0 из ${questions.length}`);
+    progressText.setAttribute("role", "status");
+    const progress = createElement("progress"); progress.max = questions.length; progress.value = 0;
+    progress.setAttribute("aria-label", "Заполнение теста");
+    progressBox.append(progressText, progress); form.appendChild(progressBox);
+    form.addEventListener("change", () => {
+      const count = form.querySelectorAll("input:checked").length;
+      progress.value = count; progressText.textContent = `Выбрано ответов: ${count} из ${questions.length}`;
+    });
+    questions.forEach((question, index) => {
+      const field = createElement("fieldset", "form__field quiz-question");
       field.appendChild(createElement("legend", null, `${index + 1}. ${question.prompt}`));
       (question.options || []).forEach((option, optionIndex) => {
-        const label = createElement("label");
+        const label = createElement("label", "quiz-option");
         const input = createElement("input");
         input.type = "radio";
         input.name = `question-${question.id}`;
         input.value = String(optionIndex);
         input.required = true;
         label.appendChild(input);
-        label.appendChild(document.createTextNode(` ${option}`));
+        label.appendChild(createElement("span", null, option));
         field.appendChild(label);
       });
       form.appendChild(field);
@@ -814,6 +886,8 @@
     notice.classList.remove("form__notice--error", "form__notice--success");
     if (incomplete) {
       notice.textContent = "Ответьте на все вопросы, прежде чем отправлять.";
+      const missing = [...form.querySelectorAll("fieldset")].find(field => !field.querySelector("input:checked"));
+      missing?.querySelector("input")?.focus();
       return;
     }
 
@@ -838,12 +912,13 @@
     form.querySelectorAll("input").forEach((input) => { input.disabled = true; });
     button.disabled = true;
     button.textContent = "Ответы проверены";
-    const review = createElement("section", "panel");
+    const review = createElement("section", "panel quiz-review");
     review.tabIndex = -1;
     review.setAttribute("aria-label", "Результат и разбор ответов");
     review.appendChild(createElement("h2", null, "Разбор ответов"));
+    review.appendChild(createElement("p", "quiz-score", `${result.data.percent}% · ${result.data.correct} из ${result.data.total}`));
     (result.data.review || []).forEach((answer, index) => {
-      const item = createElement("article", "state");
+      const item = createElement("article", `state quiz-review__answer ${answer.is_correct ? "is-correct" : "is-incorrect"}`);
       item.appendChild(createElement("h3", null, `${index + 1}. ${answer.prompt}`));
       item.appendChild(createElement("p", null, answer.is_correct ? "Верно" : "Неверно"));
       item.appendChild(createElement("p", null, `Ваш ответ: ${answer.options[answer.chosen_index]}`));

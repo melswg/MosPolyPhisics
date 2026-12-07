@@ -41,6 +41,14 @@
   canvas.className = "winter-snowfall";
   canvas.setAttribute("aria-hidden", "true");
   document.body.appendChild(canvas);
+  const ground = document.createElement("div");
+  ground.className = "winter-ground";
+  ground.setAttribute("aria-hidden", "true");
+  const hare = document.createElement("img");
+  hare.src = "/assets/seasonal/hare.svg"; hare.alt = "";
+  hare.className = "winter-hare"; hare.width = 140; hare.height = 100;
+  ground.appendChild(hare);
+  document.querySelector(".footer").prepend(ground);
   const ctx = canvas.getContext("2d");
   if (!ctx) { button.remove(); canvas.remove(); return; }
   const banks = [...document.querySelectorAll(".logo > span, .footer")].map((surface, i) => {
@@ -62,7 +70,7 @@
   function paintBanks() {
     const amount = motion.matches ? .28 : Math.min(elapsed / 90, 1);
     banks.forEach(({ bank, path, seed, logo }) => {
-      const depth = 6 + amount * (10 + seed % 5);
+      const depth = logo ? 6 + amount * 10 : 30 + amount * 18;
       bank.style.height = `${depth}px`;
       if (logo) {
         path.setAttribute("d", "M0 20C4 19 6 13 12 14C18 4 28 4 34 11C40 6 48 8 52 12C62 2 72 3 78 11C86 7 94 12 100 20Z");
@@ -97,6 +105,8 @@
     button.setAttribute("aria-pressed", String(enabled));
     button.textContent = enabled ? "Снег: включён" : "Снег: выключен";
     canvas.hidden = !enabled || motion.matches;
+    ground.hidden = !enabled;
+    ground.classList.toggle("is-paused", document.hidden);
     banks.forEach(({ bank }) => { bank.hidden = !enabled; bank.style.display = enabled ? "" : "none"; });
     paintBanks();
     if (enabled && !motion.matches && !document.hidden) frame = requestAnimationFrame(tick);
