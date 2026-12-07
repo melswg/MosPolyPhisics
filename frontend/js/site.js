@@ -291,8 +291,8 @@
         image.src = imageUrl;
         image.alt = "";
         image.loading = "lazy";
-        const blur = image.cloneNode();
-        blur.className = "news__cover-blur";
+        const blur = createElement("span", "news__cover-blur");
+        blur.setAttribute("aria-hidden", "true");
         cover.append(image, blur);
       } else {
         cover.classList.add("news__cover--empty");
