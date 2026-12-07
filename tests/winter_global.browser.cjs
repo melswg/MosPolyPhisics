@@ -23,6 +23,8 @@ const routes = ["/", "/about", "/news", "/projects", "/video", "/calendar", "/no
           await page.evaluate(theme => { document.documentElement.dataset.theme = theme; }, theme);
           assert.equal(await page.locator(".winter-snowfall").count(), 1, route);
           assert.equal(await page.locator(".winter-garland").count(), 1, route);
+          assert.equal(await page.locator(".footer > .winter-snowbank").count(), 1, "One footer snow contour");
+          assert.equal(await page.locator(".winter-ground").evaluate(e => getComputedStyle(e, "::after").content), "none", "No duplicate snow under hare");
           assert.equal(await page.locator(".menu .winter-snowbank, .card .winter-snowbank, .home-tile .winter-snowbank").count(), 0, route);
           assert(await page.locator(".winter-snowfall").isHidden(), "Reduced motion " + route);
           assert(!await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), route + " overflow " + width);

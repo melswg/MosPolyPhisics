@@ -51,11 +51,11 @@ fs.mkdirSync(output, { recursive: true });
       assert.equal((await posted).status(), 200);
     }
     await page.goto(base + "/account");
-    await page.locator("#winter-ornament").waitFor();
-    assert.equal(await page.locator("#winter-ornament option").count(), 13);
-    await page.locator("#winter-ornament").selectOption("ornament-0");
+    await page.locator('[data-ornament="ornament-0"]').waitFor();
+    assert.equal(await page.locator("[data-ornament]").count(), 12);
+    await page.locator('[data-ornament="ornament-0"]').click();
     await page.locator('[data-tree-slot="1"]').click();
-    await page.locator("#winter-ornament").selectOption("topper");
+    await page.locator('[data-ornament="topper"]').click();
     await page.locator('[data-tree-slot="0"]').click();
     const avatar = await page.request.get(base + "/api/user/me"); const user = await avatar.json();
     await page.route("**/api/user/winter/tree", route => route.abort());
@@ -65,10 +65,10 @@ fs.mkdirSync(output, { recursive: true });
     await page.unroute("**/api/user/winter/tree");
     await page.getByRole("button", { name: "Сохранить ёлку", exact: true }).click();
     await page.getByText("Ёлка сохранена", { exact: true }).waitFor();
-    await page.reload(); await page.locator("#winter-ornament").waitFor();
+    await page.reload(); await page.locator('[data-ornament="topper"]').waitFor();
     assert.equal(await page.locator(".winter-tree__slot.is-filled").count(), 2);
     for (let slot = 2; slot <= 11; slot += 1) {
-      await page.locator("#winter-ornament").selectOption("ornament-" + (slot - 1));
+      await page.locator(`[data-ornament="ornament-${slot - 1}"]`).click();
       await page.locator(`[data-tree-slot="${slot}"]`).click();
     }
     await page.getByRole("button", { name: "Сохранить ёлку", exact: true }).click();
@@ -94,7 +94,7 @@ fs.mkdirSync(output, { recursive: true });
     await page.locator(".winter-snowfall").waitFor({ state: "hidden" });
     await page.goto(base + "/account"); await page.locator(".winter-tree").waitFor();
     assert.equal(await page.evaluate(() => document.getAnimations().filter(a => a.playState === "running").length), 0);
-    await page.locator("#winter-ornament").focus(); await page.keyboard.press("Tab");
+    await page.locator('[data-ornament="topper"]').focus(); await page.keyboard.press("Tab");
     assert(await page.evaluate(() => document.activeElement.tagName === "BUTTON"));
     assert.deepEqual(errors, []);
     console.log("Winter browser scenarios passed; account id " + user.id + "; screenshots: " + output);

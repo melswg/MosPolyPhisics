@@ -2,7 +2,7 @@
 .winter-snow-surface { position: relative; }
 .winter-snowbank { position: absolute; left: 4%; width: 92%; bottom: calc(100% - 2px); height: 5px; overflow: visible; pointer-events: none; z-index: 2; }
 .logo .winter-snowbank { left: 8%; width: 84%; bottom: calc(100% - 1px); }
-.footer > .winter-snowbank { left: 1%; width: 98%; }
+.footer > .winter-snowbank { left: 0; width: 100%; }
 .winter-snowfall { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 21; }
 .hero__graphic { position: relative; }
 .hero__mascot { position: relative; display: block; width: 100%; }
@@ -22,8 +22,6 @@
 .winter-tree__slot { position: absolute; transform: translate(-50%, -50%); width: 44px; height: 44px; padding: 0; border: 1px dashed #b1ddc8; border-radius: 50%; display: grid; place-items: center; background: #10392d; color: #e6f8ea; font: inherit; font-size: 26px; cursor: pointer; }
 .winter-tree__slot:disabled { opacity: .35; cursor: default; }
 .winter-tree__slot.is-filled { border-color: transparent; background: transparent; text-shadow: 0 2px 5px #0008; }
-.winter-tree__tools label { display: block; font-weight: 700; margin: 0 0 8px; }
-.winter-tree__tools select { width: 100%; padding: 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg); color: var(--text); font: inherit; }
 .winter-tree__actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0; }
 .winter-tree__actions button:disabled { opacity: .5; cursor: default; }
 .winter-tree__route { margin-top: 24px; }
@@ -47,7 +45,6 @@
 .winter-tree__toy:focus-visible, .winter-tree__slot:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
 .winter-tree__ghost { position: fixed; z-index: 100; transform: translate(-50%, -50%); pointer-events: none; font-size: 42px; text-shadow: 0 4px 12px #0008; }
 .winter-ground { position: absolute; top: -65px; left: 0; width: 100%; height: 85px; overflow: hidden; pointer-events: none; }
-.winter-ground::after { content: ""; position: absolute; inset: auto -5% -25px; height: 48px; border-radius: 50% 60% 0 0; background: #f3fbff; border-top: 1px solid #b7d6e4; }
 .winter-hare { position: absolute; bottom: 8px; left: -150px; width: 105px; height: 75px; animation: winter-hare-run 26s linear infinite; }
 @keyframes winter-hare-run {
   0%, 62% { transform: translateX(0); }

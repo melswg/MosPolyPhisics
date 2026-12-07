@@ -611,9 +611,8 @@
     const stage = createElement("div", "winter-tree__stage");
     stage.setAttribute("role", "group"); stage.setAttribute("aria-label", "Места для украшений на ёлке");
     const tools = createElement("div", "winter-tree__tools");
-    const label = createElement("label", null, "Украшение"); label.htmlFor = "winter-ornament";
-    const select = createElement("select"); select.id = label.htmlFor;
-    const instructions = createElement("p", "muted", "Перетащите игрушку из коллекции на ёлку или между местами. Можно также выбрать украшение и нажать на место мышью или с клавиатуры. Чтобы снять игрушку, выберите «Убрать украшение» и нажмите на неё.");
+    let selectedOrnament = state.unlocked[0]?.id || "";
+    const instructions = createElement("p", "muted", "Перетащите игрушку из коллекции на ёлку или между местами. Можно также выбрать игрушку в коллекции и нажать на место мышью или с клавиатуры. Чтобы снять одну игрушку, нажмите «Снять игрушку», затем на неё. Сброс снимает все украшения; после него сохраните ёлку.");
     const palette = createElement("div", "winter-tree__palette");
     palette.setAttribute("role", "group"); palette.setAttribute("aria-label", "Коллекция украшений");
     const progressText = createElement("p");
@@ -622,13 +621,14 @@
     const actions = createElement("div", "winter-tree__actions");
     const save = createElement("button", "btn", "Сохранить ёлку"); save.type = "button";
     const undo = createElement("button", "btn btn--ghost", "Отменить изменения"); undo.type = "button";
+    const reset = createElement("button", "btn btn--ghost", "Сброс ёлки"); reset.type = "button";
     const refresh = createElement("button", "btn btn--ghost", "Проверить новые украшения"); refresh.type = "button";
     const notice = createElement("p", "form__notice"); notice.setAttribute("role", "status");
     const route = createElement("details", "winter-tree__route");
     route.appendChild(createElement("summary", null, "Страницы и украшения"));
     const list = createElement("ul"); route.appendChild(list);
-    actions.append(save, undo, refresh);
-    tools.append(progressText, progress, instructions, palette, label, select, actions, notice, route);
+    actions.append(save, undo, reset, refresh);
+    tools.append(progressText, progress, instructions, palette, actions, notice, route);
     layout.append(stage, tools); box.appendChild(layout);
     const slots = [[50, 10], [50, 27], [38, 37], [62, 37], [29, 49], [50, 48], [71, 49], [23, 64], [41, 61], [59, 61], [77, 64], [50, 76]];
     const symbols = { ball: "●", star: "★", snowflake: "❄", diamond: "◆" };
@@ -683,28 +683,25 @@
         if (dragging) { dragging.ghost?.remove(); dragging = null; }
       });
     }
-    select.addEventListener("change", paint);
     function paint() {
-      const chosen = select.value;
-      const firstPaint = select.options.length === 0;
-      clear(select);
-      const remove = createElement("option", null, "Убрать украшение"); remove.value = ""; select.appendChild(remove);
-      state.unlocked.forEach(o => {
-        const option = createElement("option", null, `${symbols[o.shape]} ${o.label}`); option.value = o.id; select.appendChild(option);
-      });
-      select.value = firstPaint ? state.unlocked[0]?.id || "" : state.unlocked.some(o => o.id === chosen) ? chosen : "";
+      if (!state.unlocked.some(o => o.id === selectedOrnament)) selectedOrnament = "";
       clear(palette);
       state.unlocked.forEach(o => {
         const toy = createElement("button", "winter-tree__toy"); toy.type = "button";
         toy.dataset.ornament = o.id;
-        toy.setAttribute("aria-pressed", String(select.value === o.id));
+        toy.setAttribute("aria-pressed", String(selectedOrnament === o.id));
         const icon = createElement("span", "winter-tree__toy-icon", symbols[o.shape]);
         icon.style.color = o.color; icon.setAttribute("aria-hidden", "true");
         toy.append(icon, createElement("span", null, o.label));
-        toy.addEventListener("click", event => { if (!suppressClick || event.detail === 0) { select.value = o.id; paint(); palette.querySelector(`[data-ornament="${o.id}"]`).focus(); } });
+        toy.addEventListener("click", event => { if (!suppressClick || event.detail === 0) { selectedOrnament = o.id; paint(); palette.querySelector(`[data-ornament="${o.id}"]`).focus(); } });
         draggable(toy, o); palette.appendChild(toy);
       });
       if (!state.unlocked.length) palette.appendChild(createElement("p", "muted", "Откройте первую страницу из маршрута ниже, чтобы получить игрушку."));
+      const remove = createElement("button", "winter-tree__toy", "Снять игрушку"); remove.type = "button";
+      remove.dataset.treeRemove = "";
+      remove.setAttribute("aria-pressed", String(!selectedOrnament));
+      remove.addEventListener("click", () => { selectedOrnament = ""; paint(); palette.querySelector("[data-tree-remove]").focus(); });
+      palette.appendChild(remove);
       clear(stage);
       const tree = createElement("img", "winter-tree__drawing"); tree.src = "/assets/seasonal/tree.svg"; tree.alt = "";
       stage.appendChild(tree);
@@ -718,7 +715,7 @@
         if (ornament) button.style.color = ornament.color;
         button.disabled = index === 0 ? !state.unlocked.some(o => o.id === "topper") : !state.unlocked.length;
         button.setAttribute("aria-label", `${index === 0 ? "Верхушка" : "Место " + index}: ${ornament ? ornament.label : "без украшения"}`);
-        button.addEventListener("click", event => { if (!suppressClick || event.detail === 0) place(select.value, index); });
+        button.addEventListener("click", event => { if (!suppressClick || event.detail === 0) place(selectedOrnament, index); });
         if (ornament) draggable(button, ornament);
         stage.appendChild(button);
       });
@@ -732,8 +729,10 @@
         link.href = p.path; link.target = "_blank"; link.rel = "noopener"; item.appendChild(link); list.appendChild(item);
       });
       save.disabled = JSON.stringify(placements) === JSON.stringify(saved);
+      reset.disabled = placements.length === 0;
     }
     undo.addEventListener("click", () => { placements = saved.map(p => ({ ...p })); paint(); notice.textContent = "Вернули сохранённую ёлку."; });
+    reset.addEventListener("click", () => { placements = []; paint(); notice.textContent = "Все украшения сняты. Нажмите «Сохранить ёлку», чтобы сохранить сброс, или отмените изменения."; });
     refresh.addEventListener("click", async () => {
       refresh.disabled = true;
       const result = await requestJson("/api/user/winter");
@@ -743,10 +742,10 @@
     });
     save.addEventListener("click", async () => {
       const submitted = placements.map(p => ({ ...p }));
-      box.querySelectorAll("button, select").forEach(c => { c.disabled = true; });
+      box.querySelectorAll("button").forEach(c => { c.disabled = true; });
       notice.textContent = "Сохраняем ёлку…";
       const result = await winterRequest(user, "/api/user/winter/tree", { placements: submitted });
-      box.querySelectorAll("button, select").forEach(c => { c.disabled = false; });
+      box.querySelectorAll("button").forEach(c => { c.disabled = false; });
       if (result.state === "ok") { state = result.data; saved = state.placements.map(p => ({ ...p })); placements = saved.map(p => ({ ...p })); }
       paint();
       notice.textContent = result.state === "ok" ? "Ёлка сохранена." : result.status === 401 ? "Войдите снова, чтобы сохранить ёлку. Ваш наряд остался здесь." : "Не удалось сохранить ёлку. Ваш наряд остался здесь — попробуйте ещё раз.";
