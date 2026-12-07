@@ -89,7 +89,7 @@ fs.mkdirSync(output, { recursive: true });
     await page.locator(".quiz-score").waitFor();
     await page.locator(".quiz-review").screenshot({ path: path.join(output, "quiz-result.png") });
     await page.goto(base + "/");
-    assert(await page.locator(".hero__mascot img").evaluate(e => e.complete && e.naturalWidth === 1080));
+    assert(await page.locator(".hero__mascot img").evaluate(e => e.complete && e.naturalWidth === 1254 && e.currentSrc.endsWith("simplik-winter-cutout.png")));
     assert.equal(await page.locator(".winter-hare").evaluate(e => getComputedStyle(e).animationName), "none");
     await page.emulateMedia({ reducedMotion: "no-preference" });
     assert.equal(await page.locator(".winter-hare").evaluate(e => getComputedStyle(e).animationName), "winter-hare-run");
