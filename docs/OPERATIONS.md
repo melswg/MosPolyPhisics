@@ -9,7 +9,7 @@
 Последний подтверждённый production-выпуск работает в Docker: контейнер
 `mosphysics-hermes-rebuild-prod`, порт 9090 → 8000, данные в
 `/srv/apps/mosphysics-hermes-rebuild/production-data`.
-Текущий образ — `mospolyphysics:mascot-cutout-ac459fc`, рабочая база — `mosphysics.sqlite`.
+Текущий образ — `mospolyphysics:tree-reset-4066f26`, рабочая база — `mosphysics.sqlite`.
 Зимние доработки 07.12.2026, проверенные копии и откат приложения:
 [DEPLOY_2026-12-07.md](DEPLOY_2026-12-07.md). Схема остаётся версии 8.
 Последний выпуск, миграция 8, проверенные резервные копии и ограничения отката:
