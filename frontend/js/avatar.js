@@ -34,12 +34,17 @@
     if (orbits) {
       const orbitId = `${skinId}-orbit`;
       const tint = `filter:hue-rotate(${hues[config.color] || 0}deg)`;
+      const snow = config.color === "snow";
+      const tubeColors = snow ? [skin[0], skin[1], skin[1], skin[2]] : ["#D7B6E7", "#AD7AC1", "#C697D7", "#A06AB5"];
+      const beadColors = snow ? [skin[0], skin[1], skin[2], "#416D85"] : ["#E5CEF0", "#C4A5D8", "#A57DBB", "#79528D"];
       const tube = shape(defs, "linearGradient", { id: `${orbitId}-tube`, gradientUnits: "userSpaceOnUse", x1: 100, y1: 180, x2: 850, y2: 800 });
-      [[0, "#D7B6E7"], [.3, "#AD7AC1"], [.65, "#C697D7"], [1, "#A06AB5"]].forEach(([offset, color]) => {
+      [0, .3, .65, 1].forEach((offset, index) => {
+        const color = tubeColors[index];
         shape(tube, "stop", { offset, "stop-color": color });
       });
       const bead = shape(defs, "radialGradient", { id: `${orbitId}-bead`, cx: ".28", cy: ".24", r: ".8" });
-      [[0, "#E5CEF0"], [.35, "#C4A5D8"], [.75, "#A57DBB"], [1, "#79528D"]].forEach(([offset, color]) => {
+      [0, .35, .75, 1].forEach((offset, index) => {
+        const color = beadColors[index];
         shape(bead, "stop", { offset, "stop-color": color });
       });
       const shadow = shape(defs, "filter", { id: `${orbitId}-shadow`, x: "-10%", y: "-10%", width: "120%", height: "120%" });
@@ -56,12 +61,12 @@
           const ring = shape(parent, "g", { transform: `rotate(${angle} ${cx} ${cy})` });
           const d = front ? `M${cx + rx} ${cy}A${rx} ${ry} 0 0 1 ${cx - rx} ${cy}` : `M${cx - rx} ${cy}A${rx} ${ry} 0 0 1 ${cx + rx} ${cy}`;
           if (castShadow) {
-            shape(ring, "path", { d, fill: "none", stroke: "#472456", "stroke-width": 9, opacity: .18, transform: "translate(0 4)" });
+            shape(ring, "path", { d, fill: "none", stroke: snow ? "#416D85" : "#472456", "stroke-width": 9, opacity: .18, transform: "translate(0 4)" });
             return;
           }
-          shape(ring, "path", { d, fill: "none", stroke: "#815792", "stroke-width": 7, "stroke-linecap": "round" });
+          shape(ring, "path", { d, fill: "none", stroke: snow ? skin[2] : "#815792", "stroke-width": 7, "stroke-linecap": "round" });
           shape(ring, "path", { d, fill: "none", stroke: `url(#${orbitId}-tube)`, "stroke-width": 5.6, "stroke-linecap": "round" });
-          shape(ring, "path", { d, fill: "none", stroke: "#EFDAF8", "stroke-width": 1.3, opacity: .55, transform: "translate(0 -1.4)", "stroke-linecap": "round" });
+          shape(ring, "path", { d, fill: "none", stroke: snow ? skin[0] : "#EFDAF8", "stroke-width": 1.3, opacity: .55, transform: "translate(0 -1.4)", "stroke-linecap": "round" });
         });
       }
       arcs(shape(svg, "g", { "data-orbits": "", style: tint }), false);

@@ -103,3 +103,12 @@ for (const outfit of ["winter_sweater", "winter_scarf"]) {
   }
 }
 console.log("Winter outfits, snow skin and accessory compatibility passed");
+
+const snowPreview = element();
+context.window.MosAvatar.render(snowPreview, { color: "snow", hat: "winter_hat", outfit: "winter_scarf" }, { orbits: true });
+const snowGradients = nodes(snowPreview).filter(node => /-orbit-(tube|bead)$/.test(node.attributes.id || ""));
+assert.equal(snowGradients.length, 2);
+for (const gradient of snowGradients) {
+  assert.ok(gradient.children.some(stop => stop.attributes["stop-color"] === "#BDE9F3"), "Snow orbits and electrons must share the body's icy blue palette");
+  assert.ok(gradient.children.every(stop => !["#D7B6E7", "#AD7AC1", "#E5CEF0", "#79528D"].includes(stop.attributes["stop-color"])), "Snow must not keep purple orbit colors");
+}
