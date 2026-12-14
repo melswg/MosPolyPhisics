@@ -9,7 +9,9 @@
 Последний подтверждённый production-выпуск работает в Docker: контейнер
 `mosphysics-hermes-rebuild-prod`, порт 9090 → 8000, данные в
 `/srv/apps/mosphysics-hermes-rebuild/production-data`.
-Текущий образ — `mospolyphysics:orbit-color-b5f3522`, рабочая база — `mosphysics.sqlite`.
+Текущий образ — `mospolyphysics:notes-winter-113ee83`, рабочая база — `mosphysics.sqlite`.
+Конспекты, заяц, атомная верхушка и отметки украшений опубликованы 14.12.2026:
+[DEPLOY_2026-12-14.md](DEPLOY_2026-12-14.md). Схема остаётся версии 8.
 Цвет орбит снежного Симплика исправлен 13.12.2026:
 [DEPLOY_2026-12-13.md](DEPLOY_2026-12-13.md), схема остаётся версии 8.
 Зимние доработки 07.12.2026, проверенные копии и откат приложения:
