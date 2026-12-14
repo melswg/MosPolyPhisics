@@ -41,10 +41,17 @@
 .winter-tree__palette { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 20px 0; }
 .winter-tree__toy { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 12px 5px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); color: var(--text); font: inherit; font-size: 12px; }
 .winter-tree__toy[aria-pressed="true"] { border-color: var(--primary); background: var(--tint-active); }
+.winter-tree__toy.is-used { color: var(--muted); }
+.winter-tree__toy.is-used .winter-tree__toy-icon { filter: grayscale(1); opacity: .45; }
+.winter-tree__toy-state { font-size: 11px; font-weight: 700; }
 .winter-tree__toy-icon { font-size: 30px; line-height: 1.2; text-shadow: 0 1px 2px #0008; }
+.winter-tree__topper { display: block; width: 100%; height: 100%; pointer-events: none; }
+.winter-tree__toy-icon.winter-tree__topper { width: 44px; height: 44px; }
+.winter-tree__slot[data-tree-slot="0"].is-filled { width: 68px; height: 68px; }
+.winter-tree__ghost:has(.winter-tree__topper) { width: 68px; height: 68px; }
 .winter-tree__toy:focus-visible, .winter-tree__slot:focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
 .winter-tree__ghost { position: fixed; z-index: 100; transform: translate(-50%, -50%); pointer-events: none; font-size: 42px; text-shadow: 0 4px 12px #0008; }
-.winter-ground { position: absolute; top: -65px; left: 0; width: 100%; height: 85px; overflow: hidden; pointer-events: none; }
+.winter-ground { position: absolute; top: -90px; left: 0; width: 100%; height: 110px; overflow: hidden; pointer-events: none; }
 .winter-hare { position: absolute; bottom: 8px; left: -150px; width: 105px; height: 75px; animation: winter-hare-run 26s linear infinite; }
 @keyframes winter-hare-run {
   0%, 62% { transform: translateX(0); }

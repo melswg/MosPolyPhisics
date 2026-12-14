@@ -1,0 +1,90 @@
+[
+  {
+    "file": "kinematics.pdf",
+    "pages": 8,
+    "source": "legacy_3473_конспект кинематика.pdf",
+    "operation": "Развороты разделены и упорядочены по печатной нумерации; текст и графика сохранены.",
+    "sha256": "26b7ac16b4e99f1888277d644ecbda571ca05a763f727ae68377b80e1b9c5232",
+    "source_sha256": "c1dd69d544ce6a4d32be7bebc72ee234062ecdf330e980c3cea0cb36b8db1ffa"
+  },
+  {
+    "file": "dynamics.pdf",
+    "pages": 10,
+    "source": "legacy_2122_конспект динамика.pdf",
+    "operation": "Развороты разделены и упорядочены по печатной нумерации; текст и графика сохранены.",
+    "sha256": "eb29c88a39b09ca450ef79b834b6e11d3c678cb3c7a04639c54e9743e5301918",
+    "source_sha256": "bf6121f4323ff1c5bdc47af7fddbe61276d64272c9ab0b85367c0d0fc67da2a5"
+  },
+  {
+    "file": "statics.pdf",
+    "pages": 6,
+    "source": "legacy_2131_конспект статика.pdf",
+    "operation": "Развороты разделены и упорядочены по печатной нумерации; текст и графика сохранены.",
+    "sha256": "5f5fd05e5f9a45b62c0fb29573e550d46122da35b205247fa2254335e3563fd8",
+    "source_sha256": "32a6cb25248570ff90b34dad0fe0404c6bac34fbece1a637763990bce5ecb03b"
+  },
+  {
+    "file": "density-pressure.pdf",
+    "pages": 4,
+    "source": "legacy_3475_конспект плотность вещества.pdf",
+    "operation": "Развороты разделены и упорядочены по печатной нумерации; текст и графика сохранены.",
+    "sha256": "d24df3bd806bde0df81bec3cb5e58f6b282dbb1e0875bccdbaa58f54873702e5",
+    "source_sha256": "d991b23c9262233e6eb53b5aa850409df98be10f96760e84e6d66f36ef4d0043"
+  },
+  {
+    "file": "real-gases.pdf",
+    "pages": 4,
+    "source": "legacy_9862_конспект реальные газы.pdf",
+    "operation": "Развороты разделены и упорядочены по печатной нумерации; текст и графика сохранены.",
+    "sha256": "4ae553389aa6ed161f197eca0d5da006477fa413a09f6c1ac471a7c5852ad8a9",
+    "source_sha256": "d60404a1ca2f9b80945ee38c8b3b7c518ecb26c077273f750535828b7b15feb0"
+  },
+  {
+    "file": "atomic-structure.pdf",
+    "pages": 4,
+    "source": "legacy_5861_конспект строение атома.pdf",
+    "operation": "Содержание и порядок страниц сохранены.",
+    "sha256": "fb513b519bb501a7e62212c2f564dd69481166b806cc15f2de6fd5c7c9d3a882",
+    "source_sha256": "1f12644ff89fdbbfede8eab0acb5c568a418fcf33674a9eafc9b21005d494288"
+  },
+  {
+    "file": "free-oscillations.pdf",
+    "pages": 7,
+    "source": "16688–16694, PNG от преподавателя",
+    "operation": "Семь готовых страниц объединены по печатной нумерации без изменения изображений.",
+    "sha256": "d399248a2aa7ef304024e471b99678bf1d65761e1899979628acb33b101ca275",
+    "source_sha256": {
+      "16688_колебания_конспект1.png": "6db77a483bf33f56e67e06b4a17fccc846743bbfab20380c107b5acc6a07a3c0",
+      "16689_колебания_конспект2.png": "7e851317af2f25e877b3dffce6bb416e7e23ea6f2d91283559b153546a8e8d8a",
+      "16690_колебания_конспект3.png": "e9f9787649721384922a718eb1db80ef9cff97ad468a7d8ce1effffcfe815606",
+      "16691_колебания_конспект4.png": "8e5a8f12af77e408059524c5d48525ebe5518e3fcfdb3934ec1274dea1670983",
+      "16692_колебания_конспект5.png": "2564dcab5095872596e3651d0628136dc8079b256e895b92621ce46511a37080",
+      "16693_колебания_конспект6.png": "00f6de7549d3396ebf508053c818f736a6f1ba72aadf147ed775fb1949bc1b8f",
+      "16694_колебания_конспект7.png": "5ddf7d52ae77814459ab7f4400a3047c211921aa4e70eb94701c4c0bd5caf39d"
+    }
+  },
+  {
+    "file": "harmonic-oscillations.pdf",
+    "pages": 6,
+    "source": "16657_Гармонические_кол.-2_проверено(2).docx",
+    "operation": "Проверенная редакция DOCX конвертирована в PDF через LibreOffice.",
+    "sha256": "fadc2e7eb57bce27812b55c17b45b007ed270a1bffbbfe9616606e54b191988e",
+    "source_sha256": "6f51c420bc70bcc7ac82711dea645e1abbc9176c1525fff7d2c08d850bbf975b"
+  },
+  {
+    "file": "damped-forced-oscillations.pdf",
+    "pages": 6,
+    "source": "16711_Затухающие_и_вынужденные_колебания_проверено.docx",
+    "operation": "Проверенная редакция DOCX конвертирована в PDF через LibreOffice.",
+    "sha256": "0009c3cec0407e1021eb06bdc637c66779be1c36ab1d10b17a8b4d32a6a81437",
+    "source_sha256": "944b6a1b88cc37361a650ecb1ad5164e828c93317787e651d66c40f05379ead9"
+  },
+  {
+    "file": "thermodynamic-work.pdf",
+    "pages": 4,
+    "source": "16654_Работа_в_термодинамике_проверено.docx",
+    "operation": "Проверенная редакция DOCX конвертирована в PDF через LibreOffice.",
+    "sha256": "ef42a01765c2ad9c2787c886c521cf6d1a1a2cca0a0bff83253c8eae8c7bbe81",
+    "source_sha256": "b82cc1bda9d452033c8b9e5f236134a52abd5271cb4347b90714114a15f31172"
+  }
+]

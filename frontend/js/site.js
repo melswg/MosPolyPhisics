@@ -632,6 +632,18 @@
     layout.append(stage, tools); box.appendChild(layout);
     const slots = [[50, 10], [50, 27], [38, 37], [62, 37], [29, 49], [50, 48], [71, 49], [23, 64], [41, 61], [59, 61], [77, 64], [50, 76]];
     const symbols = { ball: "●", star: "★", snowflake: "❄", diamond: "◆" };
+    function ornamentIcon(ornament) {
+      const icon = ornament.id === "topper"
+        ? createElement("img", "winter-tree__topper")
+        : createElement("span", null, symbols[ornament.shape]);
+      if (ornament.id === "topper") {
+        icon.src = "/assets/seasonal/atom-topper.svg";
+        icon.alt = "";
+        icon.draggable = false;
+      }
+      icon.setAttribute("aria-hidden", "true");
+      return icon;
+    }
     let dragging = null, suppressClick = false;
     function place(ornamentId, index) {
       if (ornamentId && (index === 0) !== (ornamentId === "topper")) {
@@ -654,7 +666,8 @@
         if (!dragging.moved && Math.hypot(event.clientX - dragging.x, event.clientY - dragging.y) < 7) return;
         if (!dragging.moved) {
           dragging.moved = true;
-          dragging.ghost = createElement("span", "winter-tree__ghost", symbols[ornament.shape]);
+          dragging.ghost = createElement("span", "winter-tree__ghost");
+          dragging.ghost.appendChild(ornamentIcon(ornament));
           dragging.ghost.style.color = ornament.color;
           dragging.ghost.setAttribute("aria-hidden", "true");
           document.body.appendChild(dragging.ghost);
@@ -689,10 +702,14 @@
       state.unlocked.forEach(o => {
         const toy = createElement("button", "winter-tree__toy"); toy.type = "button";
         toy.dataset.ornament = o.id;
+        const used = placements.some(p => p.ornament === o.id);
+        toy.classList.toggle("is-used", used);
         toy.setAttribute("aria-pressed", String(selectedOrnament === o.id));
-        const icon = createElement("span", "winter-tree__toy-icon", symbols[o.shape]);
+        const icon = ornamentIcon(o);
+        icon.classList.add("winter-tree__toy-icon");
         icon.style.color = o.color; icon.setAttribute("aria-hidden", "true");
         toy.append(icon, createElement("span", null, o.label));
+        if (used) toy.appendChild(createElement("span", "winter-tree__toy-state", "На ёлке"));
         toy.addEventListener("click", event => { if (!suppressClick || event.detail === 0) { selectedOrnament = o.id; paint(); palette.querySelector(`[data-ornament="${o.id}"]`).focus(); } });
         draggable(toy, o); palette.appendChild(toy);
       });
@@ -708,7 +725,8 @@
       slots.forEach(([x, y], index) => {
         const placement = placements.find(p => p.slot === index);
         const ornament = state.unlocked.find(o => o.id === placement?.ornament);
-        const button = createElement("button", "winter-tree__slot", ornament ? symbols[ornament.shape] : "+");
+        const button = createElement("button", "winter-tree__slot", ornament ? "" : "+");
+        if (ornament) button.appendChild(ornamentIcon(ornament));
         button.type = "button"; button.dataset.treeSlot = String(index);
         button.style.left = `${x}%`; button.style.top = `${y}%`;
         button.classList.toggle("is-filled", !!ornament);

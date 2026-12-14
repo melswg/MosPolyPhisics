@@ -61,6 +61,7 @@ PAGE_FILES = {
     "/about": "about.html",
     "/news": "news.html",
     "/projects": "projects.html",
+    "/notes": "notes.html",
     "/video": "video.html",
     "/calendar": "calendar.html",
     "/novel": "novel.html",
